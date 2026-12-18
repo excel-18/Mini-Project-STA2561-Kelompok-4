@@ -1,9 +1,7 @@
 # Mini-Project-STA2561-Kelompok-4
 
 ---
-title: "Analisis hubungan antara Indeks Pembangunan Manusia (IPM) terhadap Tingkat Kemiskinan menggunakan model Regresi Linier Sederhana yang diestimasi dengan metode Ordinary Least Squares (OLS) melalui pendekatan komputasi matriks, serta divalidasi menggunakan metode Bootstrap"
-author: "Kelompok 4"
-date: "2026-12-05"
+# "Analisis hubungan antara Indeks Pembangunan Manusia (IPM) terhadap Tingkat Kemiskinan menggunakan model Regresi Linier Sederhana yang diestimasi dengan metode Ordinary Least Squares (OLS) melalui pendekatan komputasi matriks, serta divalidasi menggunakan metode Bootstrap"
 ---
 
 # 📚 Pendahuluan
