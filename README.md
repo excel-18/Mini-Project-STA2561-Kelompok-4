@@ -90,7 +90,7 @@ Statistik deskriptif digunakan untuk memberikan ringkasan atau gambaran mengenai
 | --- |
 | 0.2714 |
 
-![](images/clipboard-1180892482.png)
+![](Grafik_Uji_Normalitas_2025.png)
 
 Berdasarkan hasil uji asumsi normalitas diperoleh *p-value* sebesar 0.2714, dibandingkan dengan $\alpha$ (0,05) maka asumsi normalitas terpenuhi. Dapat disimpulkan bahwa residual error berdistribusi normal.
 
@@ -100,7 +100,7 @@ Berdasarkan hasil uji asumsi normalitas diperoleh *p-value* sebesar 0.2714, diba
 | --- |
 | 0.8269 |
 
-![](images/clipboard-1509933002.png)
+![](Grafik_Uji_Heteroskedastisitas_2025.png)
 
 Berdasarkan hasil uji asumsi heteroskedastisitas diperoleh *p-value* sebesar 0.8269, dibandingkan dengan $\alpha$ (0,05) maka asumsi heteroskedastisitas terpenuhi. Dapat disimpulkan bahwa data penelitian tidak terjadi heteroskedastisitas atau data bersifat homoskedastisitas.
 
@@ -131,27 +131,29 @@ Dalam konteks analisis regresi khususnya **Pairs Bootstrap**, setiap unit observ
 
 | Parameter / Metrik | Estimasi Awal (OLS) | Rata-rata Bootstrap | Bias | Bootstrap Std. Error | 95% Percentile CI |
 | --- | --- | --- | --- | --- | --- |
-| **Intersep ($\beta_0$)** | 85,0528 | 85,1277 | +0,0749 | 11,5378 | $[61{,}99 \;;\; 107{,}70]$ |
-| **Koefisien IPM ($\beta_1$)** | -1,0050 | -1,0061 | -0,0011 | 0,1528 | $[-1{,}3101 \;;\; -0{,}7024]$ |
-| **$R^2$ (*R-Squared*)** | 0,6638 | 0,6702 | +0,0064 | 0,0899 | $[0{,}4822 \;;\; 0{,}8283]$ |
+| **Intersep ($\beta_0$)** | 85,0528 | 85,1277 | +0,0749 | 11,5378 | $[61{,}99 \; 107{,}70]$ |
+| **Koefisien IPM ($\beta_1$)** | -1,0050 | -1,0061 | -0,0011 | 0,1528 | $[-1{,}3101 \; -0{,}7024]$ |
+| **$R^2$ (*R-Squared*)** | 0,6638 | 0,6702 | +0,0064 | 0,0899 | $[0{,}4822 \; 0{,}8283]$ |
 
 ## D. Evaluasi dan Perbandingan Metode
 
 | Parameter | Metode Estimasi | Nilai Estimasi | Bias | Std. Error | Interval Kepercayaan 95% | Kesimpulan Validasi |
 | --- | --- | --- | --- | --- | --- | --- |
-| **Intersep ($\beta_0$)** | OLS Klasik | 85,0528 | — | 8,8717 | $[67{,}0600 \;;\; 103{,}0455]$ | Konsisten & stabil |
-| **Intersep ($\beta_0$)** | Bootstrap ($B=10.000$) | 85,0893 | +0,0365 | 10,9651 | $[61{,}9913 \;;\; 107{,}6969]$ | Bias sangat kecil |
-| **Koefisien IPM ($\beta_1$)** | OLS Klasik | -1,0050 | — | 0,1192 | $[-1{,}2468 \;;\; -0{,}7633]$ | Signifikan negatif |
-| **Koefisien IPM ($\beta_1$)** | Bootstrap ($B=10.000$) | -1,0063 | -0,0012 | 0,1467 | $[-1{,}3101 \;;\; -0{,}7024]$ | **Tervalidasi signifikan** |
+| **Intersep ($\beta_0$)** | OLS Klasik | 85,0528 | — | 8,8717 | $[67{,}0600 \; 103{,}0455]$ | Konsisten & stabil |
+| **Intersep ($\beta_0$)** | Bootstrap ($B=10.000$) | 85,0893 | +0,0365 | 10,9651 | $[61{,}9913 \; 107{,}6969]$ | Bias sangat kecil |
+| **Koefisien IPM ($\beta_1$)** | OLS Klasik | -1,0050 | — | 0,1192 | $[-1{,}2468 \; -0{,}7633]$ | Signifikan negatif |
+| **Koefisien IPM ($\beta_1$)** | Bootstrap ($B=10.000$) | -1,0063 | -0,0012 | 0,1467 | $[-1{,}3101 \; -0{,}7024]$ | **Tervalidasi signifikan** |
 
 ### Kesimpulan Validasi
 
 - **Bias Hampir Nol:** Selisih antara estimasi OLS dan rata-rata Bootstrap untuk koefisien IPM hanya $-0{,}0012$ (sekitar $0{,}1\%$), yang membuktikan bahwa estimator OLS pada model Anda tidak bias.
-- **Signifikansi Terkonfirmasi:** Rentang *95% Bootstrap Confidence Interval* untuk $\beta_1$ berada di $[-1{,}3101 \;;\; -0{,}7024]$ dan tidak melintasi angka nol, sehingga pengaruh negatif IPM terhadap persentase penduduk miskin terbukti kuat (*robust*) secara empiris.
+- **Signifikansi Terkonfirmasi:** Rentang *95% Bootstrap Confidence Interval* untuk $\beta_1$ berada di $[-1{,}3101 \; -0{,}7024]$ dan tidak melintasi angka nol, sehingga pengaruh negatif IPM terhadap persentase penduduk miskin terbukti kuat (*robust*) secara empiris.
 - **Catatan Teknis (*Standard Error*):** Nilai *Bootstrap Standard Error* sedikit lebih lebar ($0{,}1467$ vs. $0{,}1192$) dibandingkan OLS standar karena Bootstrap secara alami menangkap variabilitas akibat adanya titik-titik provinsi ekstrem di wilayah Papua dan DKI Jakarta.
 
 # Visualisasi
+![](Hasil_Regresi_Bootstrap_10000_2025.png)
 
+![](Hasil_Regresi_OLS_2025.png)
 # Manfaat Penelitian
 
 # Tim Penyusun
