@@ -29,7 +29,7 @@ Dalam kajian komputasi statistika, pendugaan parameter regresi linier sederhana 
 
 | Logo | Informasi Data |
 | --- | --- |
-| ![Logo BPS](images/GKV72_BPS%20(Badan%20Pusat%20Statistik)-logobase.net.png) | **📌 Sumber Data:** Badan Pusat Statistik<br>📅 **Tahun:** 2025<br>👨‍👨‍👦‍👦 **Populasi:** 38 Provinsi di Indonesia<br>🔎 **Variabel:** 2 Variabel |
+| ![Logo BPS](Lambang_Badan_Pusat_Statistik_(BPS)_Indonesia.svg.webp) | **📌 Sumber Data:** Badan Pusat Statistik<br>📅 **Tahun:** 2025<br>👨‍👨‍👦‍👦 **Populasi:** 38 Provinsi di Indonesia<br>🔎 **Variabel:** 2 Variabel |
 
 ## Variabel
 
