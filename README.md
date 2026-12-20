@@ -67,7 +67,6 @@ Dalam kajian komputasi statistika, pendugaan parameter regresi linier sederhana 
 
 # 📊 Metodologi Penelitian
 
-*(Masih mau diisi)*
 
 ## A. Statistik Deskriptif
 
@@ -154,7 +153,6 @@ Dalam konteks analisis regresi khususnya **Pairs Bootstrap**, setiap unit observ
 ![](Hasil_Regresi_Bootstrap_10000_2025.png)
 
 ![](Hasil_Regresi_OLS_2025.png)
-# Manfaat Penelitian
 
 # Tim Penyusun
 1. Excel Muhammad Hendri - M0501261013 
