@@ -29,7 +29,7 @@ Dalam kajian komputasi statistika, pendugaan parameter regresi linier sederhana 
 
 | Logo | Informasi Data |
 | --- | --- |
-| ![Logo BPS](Lambang_Badan_Pusat_Statistik_(BPS)_Indonesia.svg.png) | **📌 Sumber Data:** Badan Pusat Statistik<br>📅 **Tahun:** 2025<br>👨‍👨‍👦‍👦 **Populasi:** 38 Provinsi di Indonesia<br>🔎 **Variabel:** 2 Variabel |
+| ![Logo BPS](Image/Lambang_Badan_Pusat_Statistik_(BPS)_Indonesia.svg.png) | **📌 Sumber Data:** Badan Pusat Statistik<br>📅 **Tahun:** 2025<br>👨‍👨‍👦‍👦 **Populasi:** 38 Provinsi di Indonesia<br>🔎 **Variabel:** 2 Variabel |
 
 ## Variabel
 
@@ -89,7 +89,7 @@ Statistik deskriptif digunakan untuk memberikan ringkasan atau gambaran mengenai
 | --- |
 | 0.2714 |
 
-![](Grafik_Uji_Normalitas_2025.png)
+![](Image/Grafik_Uji_Normalitas_2025.png)
 
 Berdasarkan hasil uji asumsi normalitas diperoleh *p-value* sebesar 0.2714, dibandingkan dengan $\alpha$ (0,05) maka asumsi normalitas terpenuhi. Dapat disimpulkan bahwa residual error berdistribusi normal.
 
@@ -150,9 +150,9 @@ Dalam konteks analisis regresi khususnya **Pairs Bootstrap**, setiap unit observ
 - **Catatan Teknis (*Standard Error*):** Nilai *Bootstrap Standard Error* sedikit lebih lebar ($0{,}1467$ vs. $0{,}1192$) dibandingkan OLS standar karena Bootstrap secara alami menangkap variabilitas akibat adanya titik-titik provinsi ekstrem di wilayah Papua dan DKI Jakarta.
 
 # Visualisasi
-![](Hasil_Regresi_Bootstrap_10000_2025.png)
+![](Image/Hasil_Regresi_Bootstrap_10000_2025.png)
 
-![](Hasil_Regresi_OLS_2025.png)
+![](Image/Hasil_Regresi_OLS_2025.png)
 
 # Tim Penyusun
 1. Excel Muhammad Hendri - M0501261013 
