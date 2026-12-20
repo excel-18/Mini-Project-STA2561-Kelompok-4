@@ -106,7 +106,7 @@ Berdasarkan hasil uji asumsi heteroskedastisitas diperoleh *p-value* sebesar 0.8
 
 ## B. Metode OLS
 
-**Ordinary Least Squares (OLS)** atau metode kuadrat terkecil biasa adalah teknik estimasi parameter dalam analisis regresi yang bekerja dengan meminimalkan jumlah kuadrat residual, yaitu selisih antara nilai observasi aktual ($y_i$) dan nilai prediksi atau dugaan model ($`\hat{y}_{i}`$). Secara matematis, fungsi objektif yang diminimalkan dirumuskan sebagai $S(\boldsymbol{\beta}) = \sum_{i=1}^{n}(y_i - \mathbf{x}_i'\boldsymbol{\beta})^2 = (\mathbf{y} - \mathbf{X}\boldsymbol{\beta})'(\mathbf{y} - \mathbf{X}\boldsymbol{\beta})$, sehingga apabila matriks desain $\mathbf{X}$ berperingkat kolom penuh dan $(\mathbf{X}'\mathbf{X})$ dapat dibalik (*invertible*), penduga vektor koefisiennya diperoleh secara tertutup melalui aljabar matriks sebagai $\hat{\boldsymbol{\beta}}_{\text{OLS}} = (\mathbf{X}'\mathbf{X})^{-1}\mathbf{X}'\mathbf{y}$.
+**Ordinary Least Squares (OLS)** atau metode kuadrat terkecil biasa adalah teknik estimasi parameter dalam analisis regresi yang bekerja dengan meminimalkan jumlah kuadrat residual, yaitu selisih antara nilai observasi aktual ($y_i$) dan nilai prediksi atau dugaan model ($`\hat{y}_{i}`$). Secara matematis, fungsi objektif yang diminimalkan dirumuskan sebagai $`S(\boldsymbol{\beta}) = \sum_{i=1}^{n}(y_i - \mathbf{x}_i'\boldsymbol{\beta})^2 = (\mathbf{y} - \mathbf{X}\boldsymbol{\beta})'(\mathbf{y} - \mathbf{X}\boldsymbol{\beta})`$, sehingga apabila matriks desain $`\mathbf{X}`$ berperingkat kolom penuh dan $`(\mathbf{X}'\mathbf{X})`$ dapat dibalik (*invertible*), penduga vektor koefisiennya diperoleh secara tertutup melalui aljabar matriks sebagai $`\hat{\boldsymbol{\beta}}_{\text{OLS}} = (\mathbf{X}'\mathbf{X})^{-1}\mathbf{X}'\mathbf{y}`$.
 
 Berdasarkan Teorema Gauss-Markov, penduga OLS memiliki sifat *Best Linear Unbiased Estimator* (BLUE) yakni penduga linier tak bias dengan varians terkecil apabila galat model memenuhi asumsi rata-rata nol, varians konstan (*homoskedastisitas*), dan tidak saling berkorelasi (*non-autokorelasi*). Namun, karena proses estimasinya mengkuadratkan residual, observasi dengan galat besar atau titik ekstrem berpotensi memengaruhi hasil secara lebih besar, sehingga dalam penerapan empiris metode ini kerap dilengkapi dengan uji diagnostik model serta pendekatan validasi berbasis *resampling* seperti *bootstrap*.
 
@@ -165,5 +165,4 @@ Dalam konteks analisis regresi khususnya **Pairs Bootstrap**, setiap unit observ
 https://www.bps.go.id/id/statistics-table/2/NjIxIzI=/persentase-penduduk-miskin-menurut-kabupaten-kota.html
 https://www.bps.go.id/id/statistics-table/3/V25GaFNHaExaMnhITm1sWmRrUlJZelJzYUc1SGR6MDkjMw==/indeks-pembangunan-manusia-menurut-provinsi--2022.html?year=2025
 
-## Hasil dan Pembahasan
 
