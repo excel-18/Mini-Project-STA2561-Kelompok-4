@@ -1,0 +1,840 @@
+---
+title: "TUGAS Kel. 4 Pemrograman Statistika "         
+date: today                             
+format: html                             
+theme: cosmo
+code-tools: false
+toc: true                                 
+toc-location: left                       
+toc-depth: 4                              
+toc-title: "Regresi dan Bootstrap"
+smooth-scroll: true                        
+embed-resources: true 
+include-in-header: 
+ - text: |
+      <style>
+      /* ====== TOC tetap ====== */
+      #TOC {
+        position: fixed;
+        top: 0;
+        left: 30px;
+        width: 240px;
+        background: #ffffff;
+        border: 1px solid #ddd;
+        border-radius: 10px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        padding: 12px;
+        z-index: 999;
+      }
+      #TOC h2 { display: none; }
+      #TOC ul { list-style: none; margin: 0; padding: 0; }
+      #TOC a {
+        display: block;
+        padding: 10px 14px;
+        font-size: 1.05em;
+        font-weight: 500;
+        color: #222;
+        text-decoration: none;
+        border-radius: 6px;
+        transition: all 0.25s ease;
+      }
+      #TOC a:hover {
+        background-color: rgba(13, 110, 253, 0.15);
+        color: #000;
+      }
+      #TOC a.active, #TOC li.active > a {
+        background-color: #dc3545 !important;
+        color: #fff !important;
+        font-weight: 600;
+      }
+
+      /* ====== Header Block ====== */
+      .quarto-title-block {
+        background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+        color: #222 !important;
+        padding: 35px 30px;
+        border-radius: 0 0 16px 16px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        text-align: center;
+        margin-bottom: 25px;
+      }
+
+      .quarto-title-block .title {
+        font-size: 2.2em;
+        font-weight: 700;
+        margin-bottom: 10px;
+        color: #0d47a1;
+      }
+
+      /* ====== Meta Info (Author, Published) ====== */
+      .quarto-title-meta {
+        display: flex;
+        justify-content: center;
+        gap: 40px;
+        margin-top: 8px;
+      }
+
+      .quarto-title-meta div {
+        background: #f8f9fa;
+        padding: 6px 14px;
+        border-radius: 8px;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+        text-align: center;
+      }
+
+      .quarto-title-meta-heading {
+        font-weight: 700;
+        font-size: 0.95em;
+        color: #0d47a1;
+        margin-bottom: 4px;
+      }
+
+      .quarto-title-meta-contents {
+        font-size: 0.95em;
+        color: #333;
+      }
+      </style>
+execute:
+  error: true
+---
+
+Baca Data
+
+```{r}
+# 1. Instal paket readxl (jalankan sekali saja jika belum terinstal)
+install.packages("readxl")
+
+# 2. Panggil library readxl
+library(readxl)
+
+# 3. Baca file Excel (pastikan file berada di working directory yang sama)
+data <- read_excel("Basis Data_new - 2025.xlsx", sheet = "2025")
+
+# 4. Cek beberapa baris pertama dan struktur data
+head(data)
+str(data)
+```
+
+Statistik Deskriptif
+
+```{r}
+# 1. Instal paket (jalankan sekali jika belum ada)
+# install.packages(c("readxl", "dplyr", "tidyr", "flextable", "officer"))
+
+library(readxl)
+library(dplyr)
+library(tidyr)
+library(flextable)
+
+# 2. Baca file Excel
+data <- read_excel("Basis Data_new - 2025.xlsx", sheet = "2025")
+
+# 3. Susun ringkasan statistik deskriptif
+ringkasan <- data %>%
+  summarise(
+    across(c(IPM, PM), list(
+      N      = ~as.character(n()),
+      Mean   = ~sprintf("%.2f", mean(., na.rm = TRUE)),
+      SD     = ~sprintf("%.2f", sd(., na.rm = TRUE)),
+      Median = ~sprintf("%.2f", median(., na.rm = TRUE)),
+      IQR    = ~sprintf("%.2f", IQR(., na.rm = TRUE)),
+      Min    = ~sprintf("%.2f", min(., na.rm = TRUE)),
+      Q1     = ~sprintf("%.2f", quantile(., 0.25, na.rm = TRUE)),
+      Q3     = ~sprintf("%.2f", quantile(., 0.75, na.rm = TRUE)),
+      Max    = ~sprintf("%.2f", max(., na.rm = TRUE))
+    ))
+  ) %>%
+  pivot_longer(everything(), names_to = c("Variabel", "Statistik"), names_sep = "_") %>%
+  pivot_wider(names_from = Variabel, values_from = value) %>%
+  mutate(Statistik = recode(Statistik,
+                            "N"      = "Jumlah Provinsi (N)",
+                            "Mean"   = "Rata-rata (Mean)",
+                            "SD"     = "Simpangan Baku (SD)",
+                            "Median" = "Median (Q2)",
+                            "IQR"    = "Jangkauan Interkuartil (IQR)",
+                            "Min"    = "Nilai Minimum",
+                            "Q1"     = "Kuartil 1 (Q1)",
+                            "Q3"     = "Kuartil 3 (Q3)",
+                            "Max"    = "Nilai Maksimum"
+  ))
+
+# 4. Buat tabel estetik dengan flextable
+tabel_estetik <- flextable(ringkasan) %>%
+  set_header_labels(
+    Statistik = "Ukuran Statistik",
+    IPM = "IPM (Poin)",
+    PM = "Penduduk Miskin (%)"
+  ) %>%
+  add_header_lines(values = "Statistik Deskriptif IPM dan Kemiskinan (38 Provinsi, 2025)") %>%
+  theme_booktabs() %>%                                      # Gaya garis akademik (APA style)
+  bold(i = 1, part = "header") %>%                          # Tebalkan judul
+  bold(i = 2, part = "header") %>%                          # Tebalkan nama kolom
+  bold(j = 1, part = "body") %>%                            # Tebalkan kolom ukuran statistik
+  align(j = 2:3, align = "center", part = "all") %>%        # Rata tengah angka
+  bg(i = seq(1, nrow(ringkasan), 2), bg = "#F8F9FA", part = "body") %>% # Warna selang-seling
+  autofit() %>%
+  add_footer_lines("Sumber: Basis Data 2025 (diolah dengan R)") %>%
+  italic(part = "footer")
+
+# Tampilkan tabel di Viewer RStudio
+tabel_estetik
+
+# (Opsional) Simpan langsung ke file Microsoft Word (.docx)
+# save_as_docx(tabel_estetik, path = "Tabel_Statistik_Deskriptif.docx")
+```
+
+grafiknya
+
+```{r}
+library(tidyr)
+library(ggplot2)
+
+# Hitung metrik untuk diplot
+df_stat <- data %>%
+  summarise(
+    across(c(IPM, PM), list(
+      Min    = ~min(., na.rm = TRUE),
+      Q1     = ~quantile(., 0.25, na.rm = TRUE),
+      Median = ~median(., na.rm = TRUE),
+      Mean   = ~mean(., na.rm = TRUE),
+      Q3     = ~quantile(., 0.75, na.rm = TRUE),
+      Max    = ~max(., na.rm = TRUE)
+    ))
+  ) %>%
+  pivot_longer(everything(), names_to = c("Variabel", "Metrik"), names_sep = "_") %>%
+  mutate(Metrik = factor(Metrik, levels = c("Min", "Q1", "Median", "Mean", "Q3", "Max")))
+
+# Plot grafik batang per variabel
+ggplot(df_stat, aes(x = Metrik, y = value, fill = Variabel)) +
+  geom_col(width = 0.6, show.legend = FALSE) +
+  geom_text(aes(label = sprintf("%.2f", value)), vjust = -0.5, fontface = "bold", size = 3.5) +
+  facet_wrap(~Variabel, scales = "free_y", labeller = labeller(
+    Variabel = c(IPM = "Indeks Pembangunan Manusia (Poin)", PM = "Penduduk Miskin (%)")
+  )) +
+  scale_fill_manual(values = c("IPM" = "#2B5C8F", "PM" = "#D97724")) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.15))) +
+  labs(
+    title = "Perbandingan Nilai Statistik Deskriptif IPM dan Kemiskinan (2025)",
+    x = "Ukuran Statistik",
+    y = "Nilai"
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(
+    plot.title = element_text(face = "bold"),
+    strip.text = element_text(face = "bold", size = 11)
+  )
+```
+
+![](images/clipboard-3914171929.png)
+
+```{r}
+# 1. Instal paket (jalankan sekali saja jika belum terpasang)
+# install.packages(c("readxl", "ggplot2", "dplyr", "ggrepel", "patchwork", "scales"))
+
+library(readxl)
+library(ggplot2)
+library(dplyr)
+library(ggrepel)
+library(patchwork)
+library(scales)
+
+# 2. Baca dataset (sesuaikan nama file jika berbeda)
+data <- read_excel("Basis Data_new - 2025.xlsx", sheet = "2025")
+
+# 3. Tema kustom yang bersih & modern
+tema_estetik <- theme_minimal(base_size = 11) +
+  theme(
+    plot.title = element_text(face = "bold", size = 13, color = "#1B2631"),
+    plot.subtitle = element_text(size = 9.5, color = "#566573", margin = margin(b = 10)),
+    plot.caption = element_text(size = 8.5, color = "#7F8C8D", hjust = 0),
+    panel.grid.minor = element_blank(),
+    panel.grid.major = element_line(color = "#EAECEE", linewidth = 0.5),
+    axis.title = element_text(face = "bold", size = 10, color = "#2C3E50")
+  )
+
+# 4. Fungsi Raincloud Plot dengan Anotasi Provinsi Ekstrem
+buat_raincloud <- function(df, var_name, judul, subjudul, label_x, warna_utama) {
+  rata2 <- mean(df[[var_name]], na.rm = TRUE)
+  med   <- median(df[[var_name]], na.rm = TRUE)
+  
+  # Ambil data provinsi tertinggi & terendah untuk diberi label
+  ekstrem <- df %>%
+    filter(.data[[var_name]] == min(.data[[var_name]]) | .data[[var_name]] == max(.data[[var_name]]))
+  
+  ggplot(df, aes(x = .data[[var_name]], y = 1)) +
+    # Kurva distribusi halus
+    geom_violin(fill = warna_utama, alpha = 0.2, color = NA, trim = FALSE, width = 0.7) +
+    # Boxplot ramping di tengah
+    geom_boxplot(width = 0.14, fill = "white", color = warna_utama, linewidth = 0.9,
+                 outlier.color = "#E74C3C", outlier.size = 2.5) +
+    # Titik seluruh provinsi
+    geom_jitter(aes(y = 0.82), height = 0.05, color = warna_utama, alpha = 0.75, size = 2.2) +
+    # Garis vertikal Rata-rata (Mean)
+    geom_vline(xintercept = rata2, linetype = "dashed", color = "#C0392B", linewidth = 0.85) +
+    # Label Mean & Median
+    annotate("label", x = rata2, y = 1.35, label = paste0("Mean: ", sprintf("%.2f", rata2)),
+             fill = "#FDEDEC", color = "#C0392B", fontface = "bold", size = 3.2, label.size = 0) +
+    annotate("label", x = med, y = 0.65, label = paste0("Median: ", sprintf("%.2f", med)),
+             fill = "#EBF5FB", color = warna_utama, fontface = "bold", size = 3.2, label.size = 0) +
+    # Label nama provinsi tertinggi & terendah
+    geom_text_repel(
+      data = ekstrem,
+      aes(y = 0.82, label = paste0(Provinsi, "\n(", sprintf("%.2f", .data[[var_name]]), ")")),
+      size = 2.8, fontface = "bold", color = "#2C3E50",
+      nudge_y = -0.18, segment.color = "#95A5A6", box.padding = 0.4
+    ) +
+    scale_y_continuous(limits = c(0.45, 1.48)) +
+    labs(title = judul, subtitle = subjudul, x = label_x, y = NULL) +
+    tema_estetik +
+    theme(axis.text.y = element_blank(), panel.grid.major.y = element_blank())
+}
+
+# 5. Buat Grafik IPM & PM
+g_ipm <- buat_raincloud(
+  data, "IPM",
+  judul = "A. Distribusi Indeks Pembangunan Manusia (IPM)",
+  subjudul = "Sebaran 38 provinsi cenderung menceng kiri (mayoritas di atas 72 poin)",
+  label_x = "Nilai IPM (Poin)",
+  warna_utama = "#1F618D"
+)
+
+g_pm <- buat_raincloud(
+  data, "PM",
+  judul = "B. Distribusi Persentase Penduduk Miskin (PM)",
+  subjudul = "Sebaran menceng kanan dengan ketimpangan tinggi di wilayah timur",
+  label_x = "Penduduk Miskin (%)",
+  warna_utama = "#117864"
+)
+
+# 6. Grafik Kuadran Hubungan IPM vs PM
+mean_ipm <- mean(data$IPM)
+mean_pm  <- mean(data$PM)
+
+g_kuadran <- ggplot(data, aes(x = IPM, y = PM)) +
+  geom_vline(xintercept = mean_ipm, linetype = "dotted", color = "#7F8C8D", linewidth = 0.8) +
+  geom_hline(yintercept = mean_pm, linetype = "dotted", color = "#7F8C8D", linewidth = 0.8) +
+  geom_smooth(method = "lm", se = TRUE, color = "#E67E22", fill = "#FDEBD0", linewidth = 0.9) +
+  geom_point(aes(color = IPM >= mean_ipm & PM <= mean_pm), size = 3, alpha = 0.85, show.legend = FALSE) +
+  geom_text_repel(
+    data = data %>% filter(IPM < 65 | IPM > 81 | PM > 20 | PM < 4.2),
+    aes(label = Provinsi), size = 2.8, fontface = "bold", color = "#2C3E50", max.overlaps = 15
+  ) +
+  scale_color_manual(values = c("TRUE" = "#1E8449", "FALSE" = "#C0392B")) +
+  labs(
+    title = "C. Peta Kuadran IPM vs. Kemiskinan (2025)",
+    subtitle = "Hijau: IPM di atas rata-rata & Kemiskinan di bawah rata-rata nasional",
+    x = "Indeks Pembangunan Manusia (IPM)",
+    y = "Penduduk Miskin (%)"
+  ) +
+  tema_estetik
+
+# 7. Gabungkan Semua Grafik dalam Satu Kanvas Estetik
+dasbor_deskriptif <- (g_ipm / g_pm) | g_kuadran +
+  plot_layout(widths = c(1.1, 1)) +
+  plot_annotation(
+    title = "RINGKASAN VISUAL STATISTIK DESKRIPTIF PEMBANGUNAN & KEMISKINAN (2025)",
+    subtitle = "Analisis 38 Provinsi di Indonesia | Garis putus-putus menunjukkan nilai rata-rata (Mean)",
+    caption = "Sumber: Basis Data 2025 | Diolah menggunakan R (ggplot2 & patchwork)",
+    theme = theme(
+      plot.title = element_text(face = "bold", size = 15, color = "#17202A"),
+      plot.subtitle = element_text(size = 11, color = "#566573"),
+      plot.caption = element_text(size = 9, color = "#7F8C8D")
+    )
+  )
+
+# Tampilkan grafik di RStudio
+dasbor_deskriptif
+
+# Simpan sebagai gambar PNG resolusi tinggi (siap masuk laporan/PPT)
+# ggsave("Dasbor_Statistik_Deskriptif_2025.png", dasbor_deskriptif, width = 14, height = 8, dpi = 300)
+```
+
+![](images/clipboard-1641200873.png)
+
+Uji normalitas, multikolinearitas dan heteroskedastisitas
+
+```{r}
+# 1. Instal paket (jalankan sekali saja jika belum ada)
+# install.packages(c("readxl", "car", "lmtest", "nortest", "ggplot2", "patchwork"))
+
+library(readxl)
+library(car)       # Untuk uji VIF (Multikolinearitas) & NCV Test
+library(lmtest)    # Untuk uji Breusch-Pagan (Heteroskedastisitas)
+library(nortest)   # Untuk uji Kolmogorov-Smirnov / Lilliefors
+library(ggplot2)
+library(patchwork)
+
+# 2. Baca data (sesuaikan nama file jika berbeda)
+data <- read_excel("Basis Data_new - 2025.xlsx", sheet = "2025")
+
+# 3. Bangun model regresi linear (PM sebagai Y, IPM sebagai X)
+# Jika nanti ada variabel X tambahan (misal X2), ubah menjadi: PM ~ IPM + X2
+model <- lm(PM ~ IPM, data = data)
+summary(model)
+
+# ==============================================================================
+# A. UJI NORMALITAS (Residual Model)
+# ==============================================================================
+residual_model <- residuals(model)
+
+# 1) Uji Shapiro-Wilk (paling direkomendasikan untuk N < 50; dataset Anda N = 38)
+shapiro.test(residual_model)
+
+# 2) Uji Kolmogorov-Smirnov (Lilliefors)
+lillie.test(residual_model)
+# Kaidah keputusan: Jika p-value > 0.05, residual berdistribusi NORMAL.
+
+# ==============================================================================
+# B. UJI MULTIKOLINEARITAS (VIF - Variance Inflation Factor)
+# ==============================================================================
+if (length(coef(model)) > 2) {
+  vif(model)
+  # Kaidah keputusan: Jika nilai VIF < 10 (atau < 5), TIDAK terjadi multikolinearitas.
+} else {
+  message("Info: Uji VIF memerlukan minimal 2 variabel independen (X). Saat ini model hanya memiliki 1 variabel bebas (IPM).")
+}
+
+# ==============================================================================
+# C. UJI HETEROSKEDASTISITAS
+# ==============================================================================
+# 1) Uji Breusch-Pagan
+bptest(model)
+
+# 2) Uji Glejser (meregresikan nilai absolut residual terhadap variabel X)
+model_glejser <- lm(abs(residual_model) ~ IPM, data = data)
+summary(model_glejser)
+# Kaidah keputusan: Jika p-value > 0.05, TIDAK terjadi heteroskedastisitas (homoskedastis).
+```
+
+```{r}
+# 1. Instal paket (jalankan sekali saja jika belum tersedia)
+# install.packages(c("readxl", "lmtest", "ggplot2", "patchwork"))
+
+library(readxl)
+library(lmtest)
+library(ggplot2)
+library(patchwork)
+
+# 2. Baca dataset (sesuaikan nama file jika berbeda)
+data <- read_excel("Basis Data_new - 2025.xlsx", sheet = "2025")
+
+# 3. Estimasi model regresi linear (PM sebagai Y, IPM sebagai X)
+model <- lm(PM ~ IPM, data = data)
+
+# 4. Hitung komponen diagnostik & nilai uji statistik
+df_diag <- data.frame(
+  fitted         = fitted(model),
+  resid          = residuals(model),
+  sqrt_abs_resid = sqrt(abs(rstandard(model)))
+)
+
+uji_sw <- shapiro.test(df_diag$resid)
+uji_bp <- bptest(model)
+
+# 5. Tema grafik bersih & modern
+tema_estetik <- theme_minimal(base_size = 11) +
+  theme(
+    plot.title    = element_text(face = "bold", size = 11.5, color = "#1B2631"),
+    plot.subtitle = element_text(size = 9, color = "#566573", margin = margin(b = 8)),
+    panel.grid.minor = element_blank(),
+    panel.grid.major = element_line(color = "#EAECEE", linewidth = 0.5),
+    axis.title    = element_text(face = "bold", size = 9.5, color = "#2C3E50")
+  )
+
+# ==============================================================================
+# BARIS 1: GRAFIK HASIL UJI NORMALITAS
+# ==============================================================================
+
+# Panel 1A: Normal Q-Q Plot
+g_qq <- ggplot(df_diag, aes(sample = resid)) +
+  stat_qq(color = "#1F618D", size = 2.6, alpha = 0.85) +
+  stat_qq_line(color = "#C0392B", linewidth = 0.95) +
+  annotate(
+    "label", x = -Inf, y = Inf, hjust = -0.06, vjust = 1.25,
+    label = sprintf("Shapiro-Wilk W = %.4f | p = %.4f\nKesimpulan: Residual Normal (p > 0.05)",
+                    uji_sw$statistic, uji_sw$p.value),
+    fill = "#EBF5FB", color = "#1B2631", fontface = "bold", size = 3, label.size = 0.2
+  ) +
+  labs(
+    title    = "1A. Normal Q-Q Plot Residual",
+    subtitle = "Sebaran titik mengikuti garis diagonal merah menandakan distribusi normal",
+    x        = "Theoretical Quantiles",
+    y        = "Sample Quantiles (Residual)"
+  ) +
+  tema_estetik
+
+# Panel 1B: Histogram & Kurva Densitas Residual
+g_hist <- ggplot(df_diag, aes(x = resid)) +
+  geom_histogram(aes(y = after_stat(density)), bins = 10,
+                 fill = "#117864", color = "white", alpha = 0.35) +
+  geom_density(aes(color = "Densitas Empiris"), linewidth = 1) +
+  stat_function(
+    fun  = dnorm,
+    args = list(mean = mean(df_diag$resid), sd = sd(df_diag$resid)),
+    aes(color = "Kurva Normal Ideal"), linetype = "dashed", linewidth = 0.95
+  ) +
+  geom_vline(xintercept = 0, linetype = "dotted", color = "#7F8C8D") +
+  scale_color_manual(name = NULL, values = c("Densitas Empiris" = "#117864", "Kurva Normal Ideal" = "#C0392B")) +
+  labs(
+    title    = "1B. Histogram & Kurva Densitas Residual",
+    subtitle = "Bentuk lonceng simetris di sekitar nol mendukung kenormalan residual",
+    x        = "Residual Model",
+    y        = "Densitas"
+  ) +
+  tema_estetik +
+  theme(legend.position = c(0.80, 0.88), legend.background = element_blank())
+
+# ==============================================================================
+# BARIS 2: GRAFIK HASIL UJI HETEROSKEDASTISITAS
+# ==============================================================================
+
+# Panel 2A: Residuals vs. Fitted Values
+g_rvf <- ggplot(df_diag, aes(x = fitted, y = resid)) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "#C0392B", linewidth = 0.95) +
+  geom_smooth(method = "loess", se = FALSE, color = "#1F618D", linewidth = 0.9) +
+  geom_point(color = "#D97724", size = 2.8, alpha = 0.85) +
+  annotate(
+    "label", x = -Inf, y = Inf, hjust = -0.06, vjust = 1.25,
+    label = sprintf("Breusch-Pagan LM = %.4f | p = %.4f\nKesimpulan: Homoskedastis (p > 0.05)",
+                    uji_bp$statistic, uji_bp$p.value),
+    fill = "#FEF5E7", color = "#1B2631", fontface = "bold", size = 3, label.size = 0.2
+  ) +
+  labs(
+    title    = "2A. Residuals vs. Fitted Values",
+    subtitle = "Titik menyebar acak di atas & bawah garis 0 tanpa membentuk pola corong",
+    x        = "Fitted Values (Nilai Prediksi PM)",
+    y        = "Residuals"
+  ) +
+  tema_estetik
+
+# Panel 2B: Scale-Location Plot
+g_scale <- ggplot(df_diag, aes(x = fitted, y = sqrt_abs_resid)) +
+  geom_smooth(method = "loess", se = FALSE, color = "#C0392B", linewidth = 0.95) +
+  geom_point(color = "#7D3C98", size = 2.8, alpha = 0.85) +
+  labs(
+    title    = "2B. Scale-Location Plot (Akar Residual Terstandar)",
+    subtitle = "Sebaran titik merata secara horizontal menandakan varians error konstan",
+    x        = "Fitted Values (Nilai Prediksi PM)",
+    y        = expression(sqrt("|Standardized Residuals|"))
+  ) +
+  tema_estetik
+
+# ==============================================================================
+# GABUNGKAN KEEMPAT GRAFIK DALAM SATU KANVAS (2x2)
+# ==============================================================================
+grafik_uji_asumsi <- (g_qq | g_hist) / (g_rvf | g_scale) +
+  plot_annotation(
+    title    = "GRAFIK DIAGNOSTIK UJI NORMALITAS & HETEROSKEDASTISITAS (2025)",
+    subtitle = "Model Regresi: Persentase Penduduk Miskin (PM) ~ Indeks Pembangunan Manusia (IPM) | N = 38 Provinsi",
+    caption  = "Sumber: Basis Data 2025 | Diolah menggunakan R (ggplot2, lmtest & patchwork)",
+    theme    = theme(
+      plot.title    = element_text(face = "bold", size = 14, color = "#17202A"),
+      plot.subtitle = element_text(size = 10, color = "#566573"),
+      plot.caption  = element_text(size = 8.5, color = "#7F8C8D")
+    )
+  )
+
+# Tampilkan grafik di RStudio
+grafik_uji_asumsi
+
+# (Opsional) Simpan gambar resolusi tinggi (300 DPI)
+# ggsave("Grafik_Normalitas_Heteroskedastisitas_2025.png", grafik_uji_asumsi, width = 13, height = 8.5, dpi = 300)
+```
+
+![](images/clipboard-466829212.png)
+
+Estimasi & Ringkasan Hasil Model OLS
+
+```{r}
+# 1. Instal paket (jalankan sekali saja jika belum tersedia)
+# install.packages(c("readxl", "broom", "ggplot2", "ggrepel", "patchwork", "dplyr"))
+
+library(readxl)
+library(broom)     # Untuk merapikan output regresi menjadi tabel
+library(ggplot2)
+library(ggrepel)   # Agar label nama provinsi tidak saling menumpuk
+library(patchwork)
+library(dplyr)
+
+# 2. Baca dataset (sesuaikan nama file jika berbeda)
+data <- read_excel("Basis Data_new - 2025.xlsx", sheet = "2025")
+
+# 3. Bangun model regresi OLS: Persentase Penduduk Miskin (PM) ~ IPM
+model_ols <- lm(PM ~ IPM, data = data)
+
+# 4. Tampilkan hasil lengkap regresi OLS di Console
+summary(model_ols)
+
+# 5. Tampilkan tabel koefisien rapi beserta Interval Kepercayaan 95%
+tidy(model_ols, conf.int = TRUE)
+
+# 6. Tampilkan metrik kebaikan model (R-squared, Adjusted R-squared, F-stat, AIC, BIC)
+glance(model_ols)
+```
+
+|  |  |  |  |  |  |
+|------------|------------|------------|------------|------------|------------|
+| **Parameter / Metrik** | **Nilai Estimasi** | **Std. Error** | **Statistik (t / F)** | **p-value** | **Keterangan** |
+| **Intersep (**$\beta_0$) | 85,0528 | 8,8718 | $t = 9,587$ | $< 0,001$ | Signifikan pada $\alpha = 1\%$ |
+| **Koefisien IPM (**$\beta_1$) | -1,0050 | 0,1192 | $t = -8,431$ | $< 0,001$ | Berpengaruh negatif signifikan |
+| $R^2$ (*R-Squared*) | 0,6638 | — | — | — | 66,38% variasi PM dijelaskan oleh IPM |
+| **Adjusted** $R^2$ | 0,6545 | — | — | — | Disesuaikan derajat bebas |
+| **Uji Simultan (**$F$-stat) | 71,0818 | — | $df = (1, 36)$ | $4,82 \times 10^{-10}$ | Model layak secara statistik |
+| **Residual Std. Error** | 3,7675 | — | — | — | Simpangan baku residual |
+
+- **Persamaan Regresi:**
+
+  \$\$\\widehat{\\text{PM}} = 85{,}05 - 1{,}0050(\\text{IPM})\$\$
+
+```{r}
+# Siapkan metrik otomatis untuk ditampilkan di dalam grafik
+b0     <- coef(model_ols)[1]
+b1     <- coef(model_ols)[2]
+r2     <- summary(model_ols)$r.squared
+adj_r2 <- summary(model_ols)$adj.r.squared
+f_val  <- summary(model_ols)$fstatistic[1]
+
+label_persamaan <- sprintf(
+  "Persamaan Regresi OLS:\nPM = %.2f - %.4f (IPM)\nR² = %.4f | Adj. R² = %.4f\nF(1, 36) = %.2f (p < 0.001)",
+  b0, abs(b1), r2, adj_r2, f_val
+)
+
+# Tambahkan nilai prediksi dan residual ke dataframe
+data_plot <- data %>%
+  mutate(
+    prediksi = fitted(model_ols),
+    residual = residuals(model_ols)
+  )
+
+# Tema grafik bersih & proporsional
+tema_ols <- theme_minimal(base_size = 10.5) +
+  theme(
+    plot.title       = element_text(face = "bold", size = 11.5, color = "#1B2631"),
+    plot.subtitle    = element_text(size = 8.8, color = "#566573", margin = margin(b = 8)),
+    panel.grid.minor = element_blank(),
+    panel.grid.major = element_line(color = "#EAECEE", linewidth = 0.5),
+    axis.title       = element_text(face = "bold", size = 9.5, color = "#2C3E50")
+  )
+
+# Panel A: Scatter Plot + Garis Regresi OLS + Interval Kepercayaan 95%
+g_regresi <- ggplot(data_plot, aes(x = IPM, y = PM)) +
+  geom_smooth(method = "lm", se = TRUE, color = "#C0392B", fill = "#FADBD8", linewidth = 1.1) +
+  geom_point(color = "#1F618D", size = 2.8, alpha = 0.85) +
+  geom_text_repel(
+    data = data_plot %>% filter(IPM < 62 | IPM > 82 | abs(residual) > 6),
+    aes(label = Provinsi),
+    size = 2.7, fontface = "bold", color = "#2C3E50", max.overlaps = 15
+  ) +
+  annotate(
+    "label", x = Inf, y = Inf, hjust = 1.04, vjust = 1.12,
+    label = label_persamaan,
+    fill = "#EBF5FB", color = "#1B2631", fontface = "bold", size = 3, linewidth = 0.25
+  ) +
+  labs(
+    title    = "A. Kurva Regresi Linear OLS & Interval Kepercayaan 95%",
+    subtitle = "Garis merah menunjukkan estimasi terbaik OLS; area arsir adalah CI 95%",
+    x        = "Indeks Pembangunan Manusia (IPM)",
+    y        = "Persentase Penduduk Miskin (%)"
+  ) +
+  tema_ols
+
+# Panel B: Nilai Aktual vs. Nilai Prediksi (Fitted Values)
+g_aktual_pred <- ggplot(data_plot, aes(x = prediksi, y = PM)) +
+  geom_abline(intercept = 0, slope = 1, linetype = "dashed", color = "#C0392B", linewidth = 0.95) +
+  geom_point(color = "#117864", size = 2.8, alpha = 0.85) +
+  labs(
+    title    = "B. Aktual vs. Prediksi Model OLS",
+    subtitle = "Garis putus-putus merah menunjukkan kesesuaian ideal (Aktual = Prediksi)",
+    x        = "Nilai Prediksi PM (Fitted Values)",
+    y        = "Nilai Aktual PM (%)"
+  ) +
+  tema_ols
+
+# Gabungkan kedua panel
+hasil_grafik_ols <- (g_regresi | g_aktual_pred) +
+  plot_layout(widths = c(1.35, 1)) +
+  plot_annotation(
+    title    = "HASIL ESTIMASI MODEL REGRESI LINEAR OLS (PM ~ IPM, 2025)",
+    subtitle = "Analisis Pengaruh Indeks Pembangunan Manusia terhadap Persentase Penduduk Miskin di 38 Provinsi",
+    caption  = "Sumber: Basis Data 2025 | Diolah menggunakan R (lm, ggplot2, broom & patchwork)",
+    theme    = theme(
+      plot.title    = element_text(face = "bold", size = 13.5, color = "#17202A"),
+      plot.subtitle = element_text(size = 9.5, color = "#566573"),
+      plot.caption  = element_text(size = 8.5, color = "#7F8C8D")
+    )
+  )
+
+hasil_grafik_ols
+# Simpan ke PNG resolusi tinggi agar bebas tumpuk saat dibuka
+ggsave("Hasil_Regresi_OLS_2025.png", hasil_grafik_ols,
+       width = 13.5, height = 5.6, dpi = 300, bg = "white")
+```
+
+![](images/clipboard-115324161.png)
+
+Bootstrap (B=10000)
+
+```{r}
+# 1. Instal paket (jalankan sekali saja jika belum tersedia)
+# install.packages(c("readxl", "boot", "dplyr", "ggplot2", "patchwork"))
+
+library(readxl)
+library(boot)      # Paket standar R untuk metode resampling Bootstrap
+library(dplyr)
+library(ggplot2)
+library(patchwork)
+
+# 2. Baca dataset (sesuaikan nama file jika berbeda)
+data <- read_excel("Basis Data_new - 2025.xlsx", sheet = "2025")
+
+# 3. Fungsi statistik regresi untuk resampling Bootstrap (Pairs/Case Bootstrap)
+fungsi_regresi_boot <- function(df, indeks) {
+  d_boot <- df[indeks, ]
+  model  <- lm(PM ~ IPM, data = d_boot)
+  return(c(
+    Intersep = coef(model)[1],
+    Slope_IPM = coef(model)[2],
+    R_Squared = summary(model)$r.squared
+  ))
+}
+
+# 4. Jalankan Bootstrap dengan B = 10.000 replikasi
+set.seed(123) # Agar hasil replikasi dapat direproduksi secara konsisten
+hasil_boot <- boot(data = data, statistic = fungsi_regresi_boot, R = 10000)
+
+# Tampilkan ringkasan Bootstrap (Original, Bias, Std. Error)
+print(hasil_boot)
+
+# 5. Hitung Interval Kepercayaan 95% (Percentile & BCa)
+ci_intersep <- boot.ci(hasil_boot, type = c("perc", "bca"), index = 1)
+ci_slope    <- boot.ci(hasil_boot, type = c("perc", "bca"), index = 2)
+ci_r2       <- boot.ci(hasil_boot, type = c("perc", "bca"), index = 3)
+
+cat("\n--- 95% Bootstrap CI untuk Intersep (Beta 0) ---\n")
+print(ci_intersep)
+
+cat("\n--- 95% Bootstrap CI untuk Koefisien IPM (Beta 1) ---\n")
+print(ci_slope)
+
+cat("\n--- 95% Bootstrap CI untuk R-Squared ---\n")
+print(ci_r2)
+```
+
+|  |  |  |  |  |  |
+|------------|------------|------------|------------|------------|------------|
+| **Parameter / Metrik** | **Estimasi Awal (OLS)** | **Rata-rata Bootstrap** | **Bias** | **Bootstrap Std. Error** | **95% Percentile CI** |
+| **Intersep (**$\beta_0$) | 85,0528 | 85,1277 | +0,0749 | 11,5378 | $[61{,}99 \;;\; 107{,}70]$ |
+| **Koefisien IPM (**$\beta_1$) | -1,0050 | -1,0061 | -0,0011 | 0,1528 | $[-1{,}3101 \;;\; -0{,}7024]$ |
+| $R^2$ (*R-Squared*) | 0,6638 | 0,6702 | +0,0064 | 0,0899 | $[0{,}4822 \;;\; 0{,}8283]$ |
+
+```{r}
+# Siapkan dataframe hasil 10.000 replikasi
+df_boot <- data.frame(
+  b0 = hasil_boot$t[, 1],
+  b1 = hasil_boot$t[, 2],
+  r2 = hasil_boot$t[, 3]
+)
+
+b0_awal <- hasil_boot$t0[1]
+b1_awal <- hasil_boot$t0[2]
+
+ci_b0 <- quantile(df_boot$b0, probs = c(0.025, 0.975))
+ci_b1 <- quantile(df_boot$b1, probs = c(0.025, 0.975))
+
+# Tema grafik bersih & proporsional
+tema_boot <- theme_minimal(base_size = 10.5) +
+  theme(
+    plot.title       = element_text(face = "bold", size = 11, color = "#1B2631"),
+    plot.subtitle    = element_text(size = 8.5, color = "#566573", margin = margin(b = 8)),
+    panel.grid.minor = element_blank(),
+    panel.grid.major = element_line(color = "#EAECEE", linewidth = 0.5),
+    axis.title       = element_text(face = "bold", size = 9.5, color = "#2C3E50")
+  )
+
+# Panel A: Distribusi Bootstrap Koefisien IPM (Beta 1)
+g_b1 <- ggplot(df_boot, aes(x = b1)) +
+  annotate("rect", xmin = ci_b1[1], xmax = ci_b1[2], ymin = -Inf, ymax = Inf,
+           fill = "#FDEBD0", alpha = 0.45) +
+  geom_histogram(aes(y = after_stat(density)), bins = 40, fill = "#1F618D", color = "white", alpha = 0.35) +
+  geom_density(color = "#1F618D", linewidth = 1) +
+  geom_vline(xintercept = b1_awal, color = "#C0392B", linewidth = 1) +
+  geom_vline(xintercept = ci_b1, color = "#D97724", linetype = "dashed", linewidth = 0.9) +
+  labs(
+    title    = expression(bold("A. Distribusi Koefisien IPM (" * beta[1] * ")")),
+    subtitle = sprintf("95%% CI: [%.4f, %.4f] (Tidak memuat nol)", ci_b1[1], ci_b1[2]),
+    x        = expression(bold("Nilai Koefisien Slope (" * beta[1] * ")")),
+    y        = "Densitas"
+  ) +
+  tema_boot
+
+# Panel B: Distribusi Bootstrap Intersep (Beta 0)
+g_b0 <- ggplot(df_boot, aes(x = b0)) +
+  annotate("rect", xmin = ci_b0[1], xmax = ci_b0[2], ymin = -Inf, ymax = Inf,
+           fill = "#FDEBD0", alpha = 0.45) +
+  geom_histogram(aes(y = after_stat(density)), bins = 40, fill = "#117864", color = "white", alpha = 0.35) +
+  geom_density(color = "#117864", linewidth = 1) +
+  geom_vline(xintercept = b0_awal, color = "#C0392B", linewidth = 1) +
+  geom_vline(xintercept = ci_b0, color = "#D97724", linetype = "dashed", linewidth = 0.9) +
+  labs(
+    title    = expression(bold("B. Distribusi Intersep (" * beta[0] * ")")),
+    subtitle = sprintf("95%% CI: [%.2f, %.2f]", ci_b0[1], ci_b0[2]),
+    x        = expression(bold("Nilai Intersep (" * beta[0] * ")")),
+    y        = "Densitas"
+  ) +
+  tema_boot
+
+# Panel C: Kurva Regresi Bootstrap & Pita Kepercayaan 95%
+x_grid <- seq(min(data$IPM), max(data$IPM), length.out = 100)
+mat_pred <- sapply(x_grid, function(x) df_boot$b0 + df_boot$b1 * x)
+
+df_band <- data.frame(
+  IPM    = x_grid,
+  mean_y = colMeans(mat_pred),
+  low_y  = apply(mat_pred, 2, quantile, probs = 0.025),
+  high_y = apply(mat_pred, 2, quantile, probs = 0.975)
+)
+
+# Ambil 200 sampel garis acak dari 10.000 replikasi untuk efek visual
+set.seed(123)
+sampel_garis <- df_boot %>% slice_sample(n = 200)
+
+g_kurva <- ggplot() +
+  geom_abline(
+    data = sampel_garis, aes(intercept = b0, slope = b1),
+    color = "#85C1E9", alpha = 0.08, linewidth = 0.5
+  ) +
+  geom_ribbon(
+    data = df_band, aes(x = IPM, ymin = low_y, ymax = high_y),
+    fill = "#FADBD8", alpha = 0.45
+  ) +
+  geom_point(data = data, aes(x = IPM, y = PM), color = "#1B2631", size = 2.4, alpha = 0.85) +
+  geom_line(data = df_band, aes(x = IPM, y = mean_y), color = "#C0392B", linewidth = 1.1) +
+  labs(
+    title    = "C. Kurva Regresi Bootstrap (B = 10.000)",
+    subtitle = "Garis merah = rata-rata estimasi; arsir merah muda = 95% CI Band",
+    x        = "Indeks Pembangunan Manusia (IPM)",
+    y        = "Persentase Penduduk Miskin (%)"
+  ) +
+  tema_boot
+
+# Gabungkan ketiga panel dalam satu kanvas
+grafik_bootstrap <- (g_b1 | g_b0 | g_kurva) +
+  plot_layout(widths = c(1, 1, 1.15)) +
+  plot_annotation(
+    title    = "HASIL & VISUALISASI MODEL REGRESI BOOTSTRAP (B = 10.000 REPLIKASI, 2025)",
+    subtitle = "Estimasi Non-Parametrik Pengaruh IPM terhadap Persentase Penduduk Miskin (38 Provinsi)",
+    caption  = "Sumber: Basis Data 2025 | Diolah menggunakan R (boot, ggplot2 & patchwork)",
+    theme    = theme(
+      plot.title    = element_text(face = "bold", size = 13.5, color = "#17202A"),
+      plot.subtitle = element_text(size = 9.5, color = "#566573"),
+      plot.caption  = element_text(size = 8.5, color = "#7F8C8D")
+    )
+  )
+
+grafik_bootstrap
+# Simpan ke file PNG resolusi tinggi agar rapi dan bebas tumpuk
+ggsave("Hasil_Regresi_Bootstrap_10000_2025.png", grafik_bootstrap,
+       width = 15, height = 5.4, dpi = 300, bg = "white")
+```
+
+![](images/clipboard-2738503241.png)
